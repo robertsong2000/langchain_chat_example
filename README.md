@@ -22,40 +22,98 @@
    pip install -r requirements.txt
    ```
 
-## 配置 OpenAI API 密钥
+## 配置 API 密钥
 
 **⚠️ 重要：在运行程序之前，您必须配置有效的API密钥！**
 
-为了安全地管理您的 OpenAI API 密钥，我们推荐使用 `.env` 文件。请按照以下步骤操作：
+### 支持多种API服务
+本示例支持多种OpenAI兼容API服务，包括：
+- OpenAI官方API
+- 豆包API（字节跳动）
+- 其他OpenAI兼容API服务
 
-1.  **编辑 .env 文件**：
-    项目根目录下已有一个 `.env` 文件，请编辑它并替换为您的实际API密钥：
+### 配置步骤
 
+1.  **创建配置文件**：
     ```bash
-    # 编辑 .env 文件
+    cp .env.example .env
+    ```
+
+2.  **编辑 .env 文件**：
+    ```bash
     nano .env  # 或使用您喜欢的文本编辑器
     ```
 
-2.  **修改API密钥**：
-    将 `YOUR_API_KEY_HERE` 替换为您的实际 OpenAI API 密钥：
+### 📋 不同服务的配置示例
 
-    ```
-    OPENAI_API_KEY=sk-your-actual-api-key-here
-    OPENAI_API_BASE=https://api.openai.com/v1
-    OPENAI_CHAT_MODEL_NAME=gpt-3.5-turbo
-    OPENAI_EMBEDDING_MODEL_NAME=text-embedding-ada-002
-    ```
+#### 🔵 OpenAI 官方API
+```
+OPENAI_API_KEY=sk-your-openai-api-key-here
+OPENAI_API_BASE=https://api.openai.com/v1
+OPENAI_CHAT_MODEL_NAME=gpt-3.5-turbo
+OPENAI_EMBEDDING_MODEL_NAME=text-embedding-ada-002
+```
 
-3.  **获取API密钥**：
-    - 如果您使用OpenAI官方API，请访问 https://platform.openai.com/account/api-keys
-    - 如果您使用其他兼容OpenAI API的服务，请使用对应服务提供的API密钥
+#### 🟢 豆包API（字节跳动）
+```
+OPENAI_API_KEY=your-doubao-api-key-here
+OPENAI_API_BASE=https://ark.cn-beijing.volces.com/api/v3
+OPENAI_CHAT_MODEL_NAME=doubao-pro-4k
+OPENAI_EMBEDDING_MODEL_NAME=doubao-embedding-text-240715
+```
 
-    请将以下变量替换为您的实际值：
-    - `OPENAI_API_KEY`: 您的实际 API 密钥。
-    - `OPENAI_API_BASE`: 如果您使用 OpenAI 兼容的 API，请设置此变量为您的 API 基础 URL。例如：`https://api.openai.com/v1` 或 `http://localhost:8000`。
-    - `OPENAI_CHAT_MODEL_NAME`: 您希望聊天机器人使用的模型名称。例如：`gpt-3.5-turbo`, `gpt-4`, `llama2`。
-    - `OPENAI_EMBEDDING_MODEL_NAME`: 您希望知识库示例使用的嵌入模型名称。例如：`text-embedding-ada-002`。
-    您可以参考 `.env.example` 文件。
+#### 🔴 其他兼容API服务
+```
+OPENAI_API_KEY=your-api-key-here
+OPENAI_API_BASE=https://your-api-endpoint.com/v1
+OPENAI_CHAT_MODEL_NAME=gpt-3.5-turbo
+OPENAI_EMBEDDING_MODEL_NAME=text-embedding-ada-002
+```
+
+### 🔑 获取API密钥
+
+| 服务商 | 获取地址 | 说明 |
+|--------|----------|------|
+| OpenAI | https://platform.openai.com/account/api-keys | 需海外信用卡 |
+| 豆包API | https://console.volcengine.com/ark | 字节跳动官方 |
+| 其他 | 各服务商官网 | 根据文档配置 |
+
+### ⚙️ 豆包API特殊配置
+
+系统已内置豆包API的自动识别和配置：
+- **自动检测**：当检测到 `volces.com` 域名时自动应用特殊配置
+- **参数优化**：自动设置 `check_embedding_ctx_length=False` 和 `encoding_format='float'`
+- **错误处理**：提供详细的错误提示和调试信息
+
+### 📋 配置参数说明
+
+| 变量名 | 说明 | 示例 |
+|--------|------|------|
+| `OPENAI_API_KEY` | API密钥 | `71b6611d-0220-4f50-a8f4-91836ff0afa6` |
+| `OPENAI_API_BASE` | API基础URL | `https://ark.cn-beijing.volces.com/api/v3` |
+| `OPENAI_CHAT_MODEL_NAME` | 聊天模型 | `doubao-pro-4k` 或 `gpt-3.5-turbo` |
+| `OPENAI_EMBEDDING_MODEL_NAME` | 嵌入模型 | `doubao-embedding-text-240715` |
+
+### 🔍 故障排除
+
+#### 豆包API常见问题
+1. **400错误**：检查模型名称是否正确
+2. **401错误**：验证API密钥是否有效
+3. **网络错误**：确认网络连接和代理设置
+
+#### 验证配置
+```bash
+# 测试API连接
+python -c "
+import os
+from dotenv import load_dotenv
+load_dotenv()
+print('API配置检查:')
+print('API_KEY:', '已配置' if os.getenv('OPENAI_API_KEY') else '未配置')
+print('API_BASE:', os.getenv('OPENAI_API_BASE', '使用默认值'))
+print('CHAT_MODEL:', os.getenv('OPENAI_CHAT_MODEL_NAME', 'gpt-3.5-turbo'))
+"
+```
 
 **重要提示**：请勿将 `.env` 文件提交到版本控制系统（如 Git），因为它包含敏感信息。项目已包含 `.gitignore` 文件来忽略 `.env` 文件。
 
