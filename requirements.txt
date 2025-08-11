@@ -5,3 +5,5 @@ langchain-community
 langchain-chroma
 chromadb
 httpx[socks]
+pytz
+langchain
