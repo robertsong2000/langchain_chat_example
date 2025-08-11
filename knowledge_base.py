@@ -14,7 +14,7 @@ from dotenv import load_dotenv
 # 配置参数
 class KnowledgeBaseConfig:
     """知识库配置类"""
-    RESTRICT_TO_KNOWLEDGE_BASE = True  # 设置为False允许知识库外回答
+    RESTRICT_TO_KNOWLEDGE_BASE = False  # 设置为True限制回答知识库内问题，False允许知识库外回答
     MAX_RETRIEVAL_DOCS = 4  # 检索文档数量
 
 # 加载 .env 文件中的环境变量
@@ -200,14 +200,84 @@ def setup_qa_chain(vector_store):
     # 设置检索器
     retriever = vector_store.as_retriever(search_kwargs={"k": KnowledgeBaseConfig.MAX_RETRIEVAL_DOCS})
     
-    # 构建问答链
-    qa_chain = RetrievalQA.from_chain_type(
-        llm=chat_model,
-        chain_type="stuff",
-        retriever=retriever,
-        return_source_documents=True
-    )
-    return qa_chain
+    from langchain.chains import ConversationalRetrievalChain
+    from langchain_core.prompts import PromptTemplate
+    
+    # 根据限制模式选择不同的问答链配置
+    if KnowledgeBaseConfig.RESTRICT_TO_KNOWLEDGE_BASE:
+        # 限制模式：只回答知识库内问题
+        qa_chain = RetrievalQA.from_chain_type(
+            llm=chat_model,
+            chain_type="stuff",
+            retriever=retriever,
+            return_source_documents=True
+        )
+        
+        class RestrictedQAChain:
+            def __init__(self, original_chain):
+                self.original_chain = original_chain
+            
+            def invoke(self, inputs):
+                query = inputs.get('query', '')
+                relevant_docs = self.original_chain.retriever.invoke(query)
+                
+                if not relevant_docs:
+                    return {
+                        'result': '对不起，我只能回答基于知识库的问题。',
+                        'source_documents': []
+                    }
+                
+                # 检查相关性
+                query_lower = query.lower()
+                relevant_scores = []
+                for doc in relevant_docs:
+                    content = doc.page_content.lower()
+                    query_words = [word for word in query_lower.split() if len(word) > 2]
+                    if query_words:
+                        matches = sum(1 for word in query_words if word in content)
+                        relevance_score = matches / len(query_words) if query_words else 0
+                        relevant_scores.append(relevance_score)
+                    else:
+                        relevance_score = 0.5 if any(word in content for word in query_lower.split()) else 0
+                        relevant_scores.append(relevance_score)
+                
+                max_relevance = max(relevant_scores) if relevant_scores else 0
+                if max_relevance < 0.1:
+                    return {
+                        'result': '对不起，我只能回答基于知识库的问题。',
+                        'source_documents': []
+                    }
+                
+                result = self.original_chain.invoke(inputs)
+                return result
+        
+        return RestrictedQAChain(qa_chain)
+    else:
+        # 非限制模式：允许知识库外回答
+        # 创建一个更灵活的提示模板
+        template = """基于以下上下文回答问题。如果上下文中没有相关信息，请使用你的通用知识来回答。
+
+上下文：
+{context}
+
+问题：{question}
+
+回答："""
+        
+        PROMPT = PromptTemplate(
+            template=template,
+            input_variables=["context", "question"]
+        )
+        
+        qa_chain = RetrievalQA.from_chain_type(
+            llm=chat_model,
+            chain_type="stuff",
+            retriever=retriever,
+            return_source_documents=False,
+            chain_type_kwargs={"prompt": PROMPT}
+        )
+        
+        return qa_chain
 
 if __name__ == "__main__":
     print("开始构建知识库...")
