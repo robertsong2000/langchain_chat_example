@@ -13,7 +13,7 @@ load_dotenv()
 # 请确保您已设置 OPENAI_API_KEY 和 OPENAI_API_BASE 环境变量，或者在 .env 文件中设置
 chat_model = ChatOpenAI(
     temperature=0,
-    model_name=os.getenv("OPENAI_MODEL_NAME", "gpt-3.5-turbo"), # 默认使用 gpt-3.5-turbo
+    model_name=os.getenv("OPENAI_CHAT_MODEL_NAME", "gpt-3.5-turbo"), # 默认使用 gpt-3.5-turbo
     base_url=os.getenv("OPENAI_API_BASE")
 )
 

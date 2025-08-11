@@ -1,0 +1,81 @@
+# Python编程指南
+
+## 基础语法
+Python是一种解释型、面向对象、动态数据类型的高级程序设计语言。Python语法简洁清晰，强制使用缩进来表示语句块。
+
+### 变量和数据类型
+```python
+# 基本数据类型
+x = 10          # 整数
+y = 3.14        # 浮点数
+name = "Alice"  # 字符串
+is_valid = True # 布尔值
+
+# 容器类型
+numbers = [1, 2, 3, 4, 5]           # 列表
+coordinates = (10.0, 20.0)          # 元组
+person = {"name": "Bob", "age": 25}  # 字典
+unique_nums = {1, 2, 3, 4, 5}       # 集合
+```
+
+### 函数定义
+```python
+def calculate_area(radius):
+    """计算圆的面积"""
+    import math
+    return math.pi * radius ** 2
+
+# 使用函数
+area = calculate_area(5)
+print(f"半径为5的圆面积是: {area}")
+```
+
+## 面向对象编程
+
+### 类和对象
+```python
+class Dog:
+    def __init__(self, name, age):
+        self.name = name
+        self.age = age
+    
+    def bark(self):
+        return f"{self.name} says: Woof!"
+
+# 创建对象
+my_dog = Dog("Buddy", 3)
+print(my_dog.bark())
+```
+
+### 继承
+```python
+class Animal:
+    def __init__(self, species):
+        self.species = species
+    
+    def make_sound(self):
+        return "Some sound"
+
+class Cat(Animal):
+    def __init__(self, name, age):
+        super().__init__("Cat")
+        self.name = name
+        self.age = age
+    
+    def make_sound(self):
+        return f"{self.name} says: Meow!"
+```
+
+## 错误处理
+```python
+try:
+    result = 10 / 0
+except ZeroDivisionError:
+    print("不能除以零！")
+except Exception as e:
+    print(f"发生错误: {e}")
+else:
+    print("计算成功！")
+finally:
+    print("无论如何都会执行")
+```
