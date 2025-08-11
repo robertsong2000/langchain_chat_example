@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Virtual environment
+virtualenv/
+virtualenvs/
+virtualenv_tmp/
+virtualenv_run/
+venv/
+.venv/
+
+# Environment variables
+.env
